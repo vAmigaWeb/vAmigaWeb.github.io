@@ -3878,11 +3878,19 @@ function update_fpu_setting_ui() {
     let button = $('#button_OPT_CPU_COPROCESSOR');
     if (!button.length) return;
 
-    let internalFpu = Number(wasm_get_config_item('CPU.REVISION')) === cpu_revision_values['68040'];
-    button.prop('disabled', internalFpu);
+    let cpuRevision = Number(wasm_get_config_item('CPU.REVISION'));
+    let internalFpu = cpuRevision === cpu_revision_values['68040'];
+    let noFpu = cpuRevision === cpu_revision_values['68EC040'] ||
+        cpuRevision === cpu_revision_values['68LC040'];
+    button.prop('disabled', internalFpu || noFpu);
 
     if (internalFpu) {
         button.text('FPU=68040 internal');
+        return;
+    }
+
+    if (noFpu) {
+        button.text('FPU=not present in 68EC/LC040');
         return;
     }
 

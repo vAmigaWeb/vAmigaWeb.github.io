@@ -5331,8 +5331,22 @@ $('.layer').change( function(event) {
             <br>
             <div style="display:flex">
             <select id="version_selector" class="ml-2">`;
+            let deleted_active=false;
             for(c_name of cache_names)
             {
+                //remove empty caches (e.g. evicted by the browser), except the latest which may still be filling
+                if(c_name.includes('@') && c_name != evt.data.cache_name)
+                {
+                    let entries = await (await caches.open(c_name)).keys();
+                    if(entries.length == 0)
+                    {
+                        console.log('deleting empty cache: '+c_name);
+                        await caches.delete(c_name);
+                        if(c_name == current_version)
+                            deleted_active=true;
+                        continue;
+                    }
+                }
                 let name_parts=c_name.split('@');
                 let core_name= name_parts[0];
                 let ui_name= name_parts[1];
@@ -5354,6 +5368,12 @@ $('.layer').change( function(event) {
                         version_selector+=`<option ${selected} value="${c_name}">core ${core_name}, ui ${ui_name}</option>`;
                     }
                 }
+            }
+            if(deleted_active)
+            {
+                await set_settings_cache_value("active_version", evt.data.cache_name);
+                window.location.reload();
+                return;
             }
             version_selector+=
             `</select>

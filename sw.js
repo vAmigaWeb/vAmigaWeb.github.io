@@ -147,6 +147,8 @@ self.addEventListener('fetch', function(event){
           console.log('sw: get from '+active_cache_name+' cached resource: '+event.request.url);
           
           const newHeaders = new Headers(cachedResponsePromise.headers);
+          //prevent the browser memory cache from bypassing the sw (would mix versions)
+          newHeaders.set("Cache-Control", "no-cache");
           if(needs_shared_array_buffer)
           {
             newHeaders.set("Cross-Origin-Embedder-Policy", "require-corp");
@@ -200,6 +202,7 @@ self.addEventListener('fetch', function(event){
 
 
         const newHeaders = new Headers(networkResponse.headers);
+        newHeaders.set("Cache-Control", "no-cache");
         if(needs_shared_array_buffer)
         {
           newHeaders.set("Cross-Origin-Embedder-Policy", "require-corp");
